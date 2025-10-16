@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backtrix - Fund Calculator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-dark: #0e1a2b;
+      --primary: #182a40;
+      --primary-light: #223b57;
+      --accent: #00cfff;
+      --accent-hover: #00aacc;
+      --text: #f0f0f0;
+      --text-muted: #aaaaaa;
+      --border: #444444;
+      --success: #34c759;
+      --error: #ff3b30;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    body {
+      background-color: var(--primary-dark);
+      color: var(--text);
+    }
+    
+    header {
+      background-color: #101d35;
+      padding: 0.75rem 1rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .logo {
+      height: 4rem;
+    }
+    
+    nav {
+      display: flex;
+      gap: 1.5rem;
+    }
+    
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    
+    nav a:hover, nav a.active {
+      color: var(--accent);
+    }
+    
+    nav a.active {
+      font-weight: 500;
+    }
+    
+    .mobile-menu-toggle {
+      display: none;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+    
+    main {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    
+    .content-container {
+      display: flex;
+      gap: 1.5rem;
+    }
+    
+    .calculator-panel {
+      flex: 2;
+      background-color: var(--primary);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .results-panel {
+      flex: 1;
+    }
+    
+    .panel-content {
+      padding: 1.5rem;
+    }
+    
+    .panel-header {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 1.5rem;
+    }
+    
+    .action-icons {
+      display: flex;
+      gap: 0.75rem;
+    }
+    
+    .icon-button {
+      color: var(--accent);
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    
+    .icon-button:hover {
+      color: var(--accent-hover);
+    }
+    
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    label {
+      color: var(--accent);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    
+    input, select, button {
+      padding: 0.625rem;
+      background-color: var(--primary-light);
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 207, 255, 0.2);
+    }
+    
+    .input-with-icon {
+      position: relative;
+    }
+    
+    .input-icon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    
+    .input-with-icon input {
+      padding-left: 2rem;
+    }
+    
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      margin-top: 1.5rem;
+    }
+    
+    .lookup-button {
+      background-color: var(--primary-light);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.75rem;
+      padding: 0.375rem 0.625rem;
+      border-radius: 0.25rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .lookup-button:hover {
+      background-color: var(--primary);
+    }
+    
+    .fund-row {
+      display: grid;
+      grid-template-columns: 5fr 3fr 3fr 1fr;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    
+    .add-fund-button {
+      background-color: var(--primary-light);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      width: 100%;
+      padding: 0.625rem;
+      border-radius: 0.375rem;
+      margin-top: 0.75rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+    
+    .add-fund-button:hover {
+      background-color: var(--primary);
+    }
+    
+    .remove-button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    
+    .remove-button:hover {
+      color: var(--error);
+    }
+    
+    .calculate-button {
+      background-color: var(--accent);
+      color: var(--primary-dark);
+      border: none;
+      width: 100%;
+      padding: 0.75rem;
+      font-weight: 600;
+      font-size: 1rem;
+      border-radius: 0.375rem;
+      margin-top: 1.5rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    
+    .calculate-button:hover {
+      background-color: var(--accent-hover);
+    }
+    
+    .results-card {
+      background-color: var(--primary);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      margin-bottom: 1.5rem;
+    }
+    
+    .card-header {
+      background-color: var(--primary-light);
+      padding: 1rem 1.5rem;
+    }
+    
+    .card-header h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    
+    .result-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+    
+    .empty-icon {
+      font-size: 2.5rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+    
+    .empty-text {
+      color: var(--text-muted);
+    }
+    
+    .result-content {
+      padding: 1.5rem;
+    }
+    
+    .date-range {
+      margin-bottom: 1.25rem;
+    }
+    
+    .date-range-label {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-bottom: 0.25rem;
+    }
+    
+    .date-range-values {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .arrow-icon {
+      color: var(--accent);
+    }
+    
+    .result-summary {
+      background-color: var(--primary-light);
+      padding: 1rem;
+      border-radius: 0.375rem;
+      margin-bottom: 1.25rem;
+    }
+    
+    .total-result {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.25rem;
+    }
+    
+    .total-result-label {
+      color: var(--text-muted);
+    }
+    
+    .total-result-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    
+    .profit {
+      color: var(--success);
+    }
+    
+    .loss {
+      color: var(--error);
+    }
+    
+    .percentage-change {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .percentage-change-label {
+      color: var(--text-muted);
+    }
+    
+    .fund-value-header {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .fund-list {
+      margin-bottom: 1.25rem;
+    }
+    
+    .fund-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+    }
+    
+    .fund-name {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+    
+    .fund-circle {
+      font-size: 0.625rem;
+    }
+    
+    .fund-details {
+      text-align: right;
+    }
+    
+    .fund-calculation {
+      margin-bottom: 0.125rem;
+    }
+    
+    .fund-total {
+      color: var(--text-muted);
+    }
+    
+    .action-button {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      margin-bottom: 0.75rem;
+    }
+    
+    .primary-button {
+      background-color: var(--primary-light);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    
+    .primary-button:hover {
+      background-color: var(--primary-dark);
+    }
+    
+    .secondary-button {
+      background-color: var(--primary-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    
+    .secondary-button:hover {
+      background-color: var(--primary-dark);
+    }
+    
+    .chart-container {
+      height: 16rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .fund-info-list {
+      margin-top: 1rem;
+    }
+    
+    .fund-info-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    
+    .fund-icon-container {
+      background-color: var(--accent);
+      color: var(--primary-dark);
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .fund-info-meta h3 {
+      font-weight: 600;
+    }
+    
+    .updated-text {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+    
+    .fund-info-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem;
+      border-radius: 0.25rem;
+      transition: background-color 0.2s;
+    }
+    
+    .fund-info-item:hover {
+      background-color: var(--primary-light);
+    }
+    
+    .fund-info-name {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .fund-icon {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .green-bg {
+      background-color: rgba(52, 199, 89, 0.2);
+    }
+    
+    .green-text {
+      color: var(--success);
+    }
+    
+    .red-bg {
+      background-color: rgba(255, 59, 48, 0.2);
+    }
+    
+    .red-text {
+      color: var(--error);
+    }
+    
+    .fund-info-price {
+      text-align: right;
+    }
+    
+    .fund-price {
+      font-weight: 500;
+    }
+    
+    .browse-button {
+      width: 100%;
+      padding: 0.625rem;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      background-color: var(--primary-light);
+      color: var(--text-muted);
+      border: none;
+      margin-top: 1rem;
+      transition: all 0.2s;
+    }
+    
+    .browse-button:hover {
+      background-color: var(--primary);
+    }
+    
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    
+    .modal {
+      background-color: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      max-width: 42rem;
+      width: calc(100% - 2rem);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    
+    .close-button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    
+    .close-button:hover {
+      color: var(--text);
+    }
+    
+    .modal-body {
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+    
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+    
+    .modal-button {
+      padding: 0.625rem 1rem;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    
+    .cancel-button {
+      background-color: var(--primary-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    
+    .cancel-button:hover {
+      background-color: var(--primary);
+    }
+    
+    .confirm-button {
+      background-color: var(--accent);
+      color: var(--primary-dark);
+      border: none;
+    }
+    
+    .confirm-button:hover {
+      background-color: var(--accent-hover);
+    }
+    
+    .search-form {
+      margin-bottom: 1rem;
+    }
+    
+    .date-form {
+      margin-bottom: 1rem;
+    }
+    
+    .fund-table-container {
+      overflow-x: auto;
+      max-height: 40vh;
+    }
+    
+    .fund-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .fund-table th {
+      background-color: var(--primary-light);
+      padding: 0.75rem 1.5rem;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .fund-table td {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .fund-table tr:hover {
+      background-color: var(--primary-light);
+    }
+    
+    .fund-table tr.selected {
+      background-color: rgba(0, 207, 255, 0.1);
+    }
+    
+    .select-button {
+      color: var(--accent);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    
+    .select-button:hover {
+      color: var(--accent-hover);
+    }
+    
+    .help-section {
+      margin-bottom: 1rem;
+    }
+    
+    .help-section h4 {
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 0.25rem;
+    }
+    
+    .help-section p, .help-section ul {
+      color: var(--text-muted);
+    }
+    
+    .help-list {
+      list-style-position: inside;
+      padding-left: 1.25rem;
+    }
+    
+    .help-list li {
+      margin-bottom: 0.25rem;
+    }
+    
+    @media (max-width: 768px) {
+      .mobile-menu-toggle {
+        display: block;
+      }
+      
+      nav {
+        display: none;
+      }
+      
+      nav.mobile-open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 4.5rem;
+        left: 0;
+        right: 0;
+        background-color: var(--primary-dark);
+        padding: 1rem;
+        z-index: 10;
+        border-top: 1px solid var(--border);
+      }
+      
+      .content-container {
+        flex-direction: column;
+      }
+      
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <img src="https://i.ibb.co/jVQQ8F5/backtrix-logo.png" alt="Backtrix Logo" class="logo">
+      
+      <nav id="mainNav">
+        <a href="#" class="nav-link">Dashboard</a>
+        <a href="#" class="nav-link active">Calculator</a>
+        <a href="#" class="nav-link">Fund Directory</a>
+        <a href="#" class="nav-link">Reports</a>
+      </nav>
+      
+      <button class="mobile-menu-toggle" id="mobileMenuToggle">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </header>
+  
+  <main>
+    <div class="content-container">
+      <!-- Calculator Panel -->
+      <div class="calculator-panel">
+        <div class="panel-content">
+          <div class="panel-header">
+            <div class="action-icons">
+              <button class="icon-button" id="helpButton" aria-label="Help">
+                <i class="fas fa-question-circle"></i>
+              </button>
+              <button class="icon-button" aria-label="History">
+                <i class="fas fa-history"></i>
+              </button>
+            </div>
+          </div>
+          
+          <form id="calculatorForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="buyDate">Buy Date</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-calendar-alt input-icon"></i>
+                  <input type="date" id="buyDate" required>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="sellDate">Sell Date</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-calendar-alt input-icon"></i>
+                  <input type="date" id="sellDate" required>
+                </div>
+              </div>
+            </div>
+            
+            <div id="buyFundsContainer">
+              <div class="section-header">
+                <label>Buy Date Funds</label>
+                <button type="button" class="lookup-button" id="lookupBuyFundsButton">
+                  <i class="fas fa-search"></i> Lookup Funds
+                </button>
+              </div>
+              
+              <div id="buyFundsList">
+                <div class="fund-row">
+                  <select class="fund-select">
+                    <option value="" selected disabled>Select Fund</option>
+                    <option value="VOO">Vanguard S&P 500 ETF (VOO)</option>
+                    <option value="QQQ">Invesco QQQ Trust (QQQ)</option>
+                    <option value="VTI">Vanguard Total Stock Market ETF (VTI)</option>
+                    <option value="ARKK">ARK Innovation ETF (ARKK)</option>
+                    <option value="custom">Enter Custom Fund...</option>
+                  </select>
+                  <input type="number" placeholder="Units" class="fund-units">
+                  <input type="number" placeholder="Price" class="fund-price">
+                  <button type="button" class="remove-button" disabled>
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </div>
+              
+              <button type="button" class="add-fund-button" id="addBuyFundButton">
+                <i class="fas fa-plus"></i> Add Buy Fund
+              </button>
+            </div>
+            
+            <div id="sellFundsContainer">
+              <div class="section-header">
+                <label>Sell Date Funds</label>
+                <button type="button" class="lookup-button" id="lookupSellFundsButton">
+                  <i class="fas fa-search"></i> Lookup Funds
+                </button>
+              </div>
+              
+              <div id="sellFundsList">
+                <div class="fund-row">
+                  <select class="fund-select">
+                    <option value="" selected disabled>Select Fund</option>
+                    <option value="VOO">Vanguard S&P 500 ETF (VOO)</option>
+                    <option value="QQQ">Invesco QQQ Trust (QQQ)</option>
+                    <option value="VTI">Vanguard Total Stock Market ETF (VTI)</option>
+                    <option value="ARKK">ARK Innovation ETF (ARKK)</option>
+                    <option value="custom">Enter Custom Fund...</option>
+                  </select>
+                  <input type="number" placeholder="Units" class="fund-units">
+                  <input type="number" placeholder="Price" class="fund-price">
+                  <button type="button" class="remove-button" disabled>
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </div>
+              
+              <button type="button" class="add-fund-button" id="addSellFundButton">
+                <i class="fas fa-plus"></i> Add Sell Fund
+              </button>
+            </div>
+            
+            <button type="submit" class="calculate-button">Calculate Profit / Loss</button>
+          </form>
+        </div>
+      </div>
+      
+      <!-- Results Panel -->
+      <div class="results-panel">
+        <!-- Results Card -->
+        <div class="results-card">
+          <div class="card-header">
+            <h2>Calculation Results</h2>
+          </div>
+          
+          <div id="resultContent">
+            <div class="result-empty" id="resultEmpty">
+              <i class="fas fa-chart-line empty-icon"></i>
+              <p class="empty-text">Fill in the calculator to see your fund performance results</p>
+            </div>
+            
+            <div class="result-content" id="resultData" style="display: none;">
+              <div class="date-range">
+                <div class="date-range-label">Time Period</div>
+                <div class="date-range-values">
+                  <span id="buyDateDisplay">January 1, 2023</span>
+                  <i class="fas fa-arrow-right arrow-icon"></i>
+                  <span id="sellDateDisplay">May 1, 2023</span>
+                </div>
+              </div>
+              
+              <div class="result-summary">
+                <div class="total-result">
+                  <span class="total-result-label">Total Result</span>
+                  <span class="total-result-value profit" id="totalResultValue">+$1,520.75</span>
+                </div>
+                <div class="percentage-change">
+                  <span class="percentage-change-label">Percentage Change</span>
+                  <span class="profit" id="percentageChangeValue">+8.45%</span>
+                </div>
+              </div>
+              
+              <div class="fund-value-header">
+                <span>Buy Value</span>
+                <span id="totalBuyValue">$18,000.00</span>
+              </div>
+              
+              <div class="fund-list" id="buyFundsResultList">
+                <!-- Buy funds will be populated here -->
+              </div>
+              
+              <div class="fund-value-header">
+                <span>Sell Value</span>
+                <span id="totalSellValue">$19,520.75</span>
+              </div>
+              
+              <div class="fund-list" id="sellFundsResultList">
+                <!-- Sell funds will be populated here -->
+              </div>
+              
+              <div class="action-buttons">
+                <button class="action-button primary-button" id="exportPdfButton">
+                  <i class="fas fa-file-pdf"></i> Export to PDF
+                </button>
+                <button class="action-button secondary-button" id="saveResultsButton">
+                  <i class="fas fa-save"></i> Save Results
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Chart Card -->
+        <div class="results-card">
+          <div class="card-header">
+            <h2>Performance Visualization</h2>
+          </div>
+          
+          <div class="chart-container">
+            <svg width="100%" height="100%" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+              <rect width="800" height="400" fill="#223b57" />
+              
+              <!-- Horizontal grid lines -->
+              <line x1="50" y1="50" x2="750" y2="50" stroke="#2a4258" stroke-width="1" />
+              <line x1="50" y1="100" x2="750" y2="100" stroke="#2a4258" stroke-width="1" />
+              <line x1="50" y1="150" x2="750" y2="150" stroke="#2a4258" stroke-width="1" />
+              <line x1="50" y1="200" x2="750" y2="200" stroke="#2a4258" stroke-width="1" />
+              <line x1="50" y1="250" x2="750" y2="250" stroke="#2a4258" stroke-width="1" />
+              <line x1="50" y1="300" x2="750" y2="300" stroke="#2a4258" stroke-width="1" />
+              <line x1="50" y1="350" x2="750" y2="350" stroke="#2a4258" stroke-width="1" />
+              
+              <!-- Vertical grid lines -->
+              <line x1="150" y1="50" x2="150" y2="350" stroke="#2a4258" stroke-width="1" />
+              <line x1="250" y1="50" x2="250" y2="350" stroke="#2a4258" stroke-width="1" />
+              <line x1="350" y1="50" x2="350" y2="350" stroke="#2a4258" stroke-width="1" />
+              <line x1="450" y1="50" x2="450" y2="350" stroke="#2a4258" stroke-width="1" />
+              <line x1="550" y1="50" x2="550" y2="350" stroke="#2a4258" stroke-width="1" />
+              <line x1="650" y1="50" x2="650" y2="350" stroke="#2a4258" stroke-width="1" />
+              
+              <!-- Chart lines -->
+              <path d="M50,300 C150,280 250,200 350,220 C450,240 550,150 650,100 L750,150" 
+                    fill="none" stroke="#00cfff" stroke-width="3" />
+              <path d="M50,250 C150,270 250,260 350,240 C450,220 550,210 650,170 L750,200" 
+                    fill="none" stroke="#4287f5" stroke-width="3" />
+              
+              <!-- Chart labels -->
+              <text x="50" y="380" fill="#888" font-size="12">Jan</text>
+              <text x="150" y="380" fill="#888" font-size="12">Feb</text>
+              <text x="250" y="380" fill="#888" font-size="12">Mar</text>
+              <text x="350" y="380" fill="#888" font-size="12">Apr</text>
+              <text x="450" y="380" fill="#888" font-size="12">May</text>
+              <text x="550" y="380" fill="#888" font-size="12">Jun</text>
+              <text x="650" y="380" fill="#888" font-size="12">Jul</text>
+              <text x="750" y="380" fill="#888" font-size="12">Aug</text>
+              
+              <text x="30" y="50" fill="#888" font-size="12">500</text>
+              <text x="30" y="150" fill="#888" font-size="12">400</text>
+              <text x="30" y="250" fill="#888" font-size="12">300</text>
+              <text x="30" y="350" fill="#888" font-size="12">200</text>
+            </svg>
+          </div>
+        </div>
+        
+        <!-- Fund Info Card -->
+        <div class="results-card">
+          <div class="card-header">
+            <h2>Fund Information</h2>
+          </div>
+          
+          <div class="panel-content">
+            <div class="fund-info-header">
+              <div class="fund-icon-container">
+                <i class="fas fa-landmark"></i>
+              </div>
+              <div class="fund-info-meta">
+                <h3>Popular Funds</h3>
+                <p class="updated-text">Updated 3 hours ago</p>
+              </div>
+            </div>
+            
+            <div class="fund-info-list">
+              <div class="fund-info-item">
+                <div class="fund-info-name">
+                  <div class="fund-icon green-bg">
+                    <i class="fas fa-chart-line green-text"></i>
+                  </div>
+                  <span>VOO</span>
+                </div>
+                <div class="fund-info-price">
+                  <div class="fund-price">$435.23</div>
+                  <div class="green-text">+2.1%</div>
+                </div>
+              </div>
+              
+              <div class="fund-info-item">
+                <div class="fund-info-name">
+                  <div class="fund-icon red-bg">
+                    <i class="fas fa-chart-line red-text"></i>
+                  </div>
+                  <span>QQQ</span>
+                </div>
+                <div class="fund-info-price">
+                  <div class="fund-price">$380.91</div>
+                  <div class="red-text">-0.7%</div>
+                </div>
+              </div>
+              
+              <div class="fund-info-item">
+                <div class="fund-info-name">
+                  <div class="fund-icon green-bg">
+                    <i class="fas fa-chart-line green-text"></i>
+                  </div>
+                  <span>VTI</span>
+                </div>
+                <div class="fund-info-price">
+                  <div class="fund-price">$227.68</div>
+                  <div class="green-text">+1.8%</div>
+                </div>
+              </div>
+            </div>
+            
+            <button class="browse-button">
+              <i class="fas fa-search"></i> Browse All Funds
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  
+  <!-- Help Modal -->
+  <div class="modal-overlay" id="helpModal" style="display: none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Usage Tips & Hints</h3>
+        <button class="close-button" id="closeHelpModal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="help-section">
+          <h4>Getting Started</h4>
+          <p>Enter the dates when you bought and sold your funds to calculate your profit or loss. You can add multiple funds for each date.</p>
+        </div>
+        
+        <div class="help-section">
+          <h4>Fund Lookup</h4>
+          <p>Use the "Lookup Funds" button to automatically retrieve fund prices for your selected dates from our database.</p>
+        </div>
+        
+        <div class="help-section">
+          <h4>Calculations</h4>
+          <p>The calculator determines your P/L by comparing the total value of funds at buy date vs. sell date. Make sure unit counts match between buy and sell dates for accurate results.</p>
+        </div>
+        
+        <div class="help-section">
+          <h4>Common Issues</h4>
+          <ul class="help-list">
+            <li>Ensure all fund fields are completed before calculating</li>
+            <li>Buy date must be earlier than sell date</li>
+            <li>Units and prices must be positive numbers</li>
+            <li>Use the "Select Fund" dropdown to choose common funds or enter custom funds</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-button confirm-button" id="confirmHelpModal">Got it</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Fund Lookup Modal -->
+  <div class="modal-overlay" id="fundLookupModal" style="display: none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Fund Lookup</h3>
+        <button class="close-button" id="closeFundLookupModal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="search-form">
+          <label for="fundSearch" class="label">Search by Fund Name or Ticker</label>
+          <div class="input-with-icon">
+            <i class="fas fa-search input-icon"></i>
+            <input type="text" id="fundSearch" placeholder="e.g. VOO or Vanguard" class="input">
+          </div>
+        </div>
+        
+        <div class="date-form">
+          <label for="lookupDate" class="label">For Date</label>
+          <div class="input-with-icon">
+            <i class="fas fa-calendar-alt input-icon"></i>
+            <input type="date" id="lookupDate" class="input">
+          </div>
+        </div>
+        
+        <div class="fund-table-container">
+          <table class="fund-table">
+            <thead>
+              <tr>
+                <th>Fund</th>
+                <th>Ticker</th>
+                <th>Price</th>
+                <th>Change</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Vanguard S&P 500 ETF</td>
+                <td>VOO</td>
+                <td>$435.23</td>
+                <td><span class="green-text">+2.1%</span></td>
+                <td><button class="select-button">Select</button></td>
+              </tr>
+              <tr>
+                <td>Invesco QQQ Trust</td>
+                <td>QQQ</td>
+                <td>$380.91</td>
+                <td><span class="red-text">-0.7%</span></td>
+                <td><button class="select-button">Select</button></td>
+              </tr>
+              <tr>
+                <td>Vanguard Total Stock Market ETF</td>
+                <td>VTI</td>
+                <td>$227.68</td>
+                <td><span class="green-text">+1.8%</span></td>
+                <td><button class="select-button">Select</button></td>
+              </tr>
+              <tr>
+                <td>ARK Innovation ETF</td>
+                <td>ARKK</td>
+                <td>$43.12</td>
+                <td><span class="green-text">+3.2%</span></td>
+                <td><button class="select-button">Select</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-button cancel-button" id="cancelFundLookup">Cancel</button>
+        <button class="modal-button confirm-button" id="applyFundLookup">Apply Selected (0)</button>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // DOM Elements
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const mainNav = document.getElementById('mainNav');
+    const calculatorForm = document.getElementById('calculatorForm');
+    const buyFundsList = document.getElementById('buyFundsList');
+    const sellFundsList = document.getElementById('sellFundsList');
+    const addBuyFundButton = document.getElementById('addBuyFundButton');
+    const addSellFundButton = document.getElementById('addSellFundButton');
+    const lookupBuyFundsButton = document.getElementById('lookupBuyFundsButton');
+    const lookupSellFundsButton = document.getElementById('lookupSellFundsButton');
+    const resultEmpty = document.getElementById('resultEmpty');
+    const resultData = document.getElementById('resultData');
+    const buyDateDisplay = document.getElementById('buyDateDisplay');
+    const sellDateDisplay = document.getElementById('sellDateDisplay');
+    const totalResultValue = document.getElementById('totalResultValue');
+    const percentageChangeValue = document.getElementById('percentageChangeValue');
+    const totalBuyValue = document.getElementById('totalBuyValue');
+    const totalSellValue = document.getElementById('totalSellValue');
+    const buyFundsResultList = document.getElementById('buyFundsResultList');
+    const sellFundsResultList = document.getElementById('sellFundsResultList');
+    const exportPdfButton = document.getElementById('exportPdfButton');
+    const saveResultsButton = document.getElementById('saveResultsButton');
+    const helpButton = document.getElementById('helpButton');
+    const helpModal = document.getElementById('helpModal');
+    const closeHelpModal = document.getElementById('closeHelpModal');
+    const confirmHelpModal = document.getElementById('confirmHelpModal');
+    const fundLookupModal = document.getElementById('fundLookupModal');
+    const closeFundLookupModal = document.getElementById('closeFundLookupModal');
+    const cancelFundLookup = document.getElementById('cancelFundLookup');
+    const applyFundLookup = document.getElementById('applyFundLookup');
+    
+    // Mobile Menu Toggle
+    mobileMenuToggle.addEventListener('click', () => {
+      mainNav.classList.toggle('mobile-open');
+    });
+    
+    // Add Fund Row
+    function createFundRow() {
+      const row = document.createElement('div');
+      row.className = 'fund-row';
+      
+      row.innerHTML = `
+        <select class="fund-select">
+          <option value="" selected disabled>Select Fund</option>
+          <option value="VOO">Vanguard S&P 500 ETF (VOO)</option>
+          <option value="QQQ">Invesco QQQ Trust (QQQ)</option>
+          <option value="VTI">Vanguard Total Stock Market ETF (VTI)</option>
+          <option value="ARKK">ARK Innovation ETF (ARKK)</option>
+          <option value="custom">Enter Custom Fund...</option>
+        </select>
+        <input type="number" placeholder="Units" class="fund-units">
+        <input type="number" placeholder="Price" class="fund-price">
+        <button type="button" class="remove-button">
+          <i class="fas fa-times"></i>
+        </button>
+      `;
+      
+      const removeButton = row.querySelector('.remove-button');
+      removeButton.addEventListener('click', () => {
+        row.remove();
+      });
+      
+      return row;
+    }
+    
+    // Add Fund Buttons
+    addBuyFundButton.addEventListener('click', () => {
+      buyFundsList.appendChild(createFundRow());
+      
+      // Enable the first remove button if we have more than one row
+      if (buyFundsList.children.length > 1) {
+        const firstRemoveButton = buyFundsList.querySelector('.remove-button');
+        if (firstRemoveButton) {
+          firstRemoveButton.disabled = false;
+        }
+      }
+    });
+    
+    addSellFundButton.addEventListener('click', () => {
+      sellFundsList.appendChild(createFundRow());
+      
+      // Enable the first remove button if we have more than one row
+      if (sellFundsList.children.length > 1) {
+        const firstRemoveButton = sellFundsList.querySelector('.remove-button');
+        if (firstRemoveButton) {
+          firstRemoveButton.disabled = false;
+        }
+      }
+    });
+    
+    // Fund Lookup Buttons
+    lookupBuyFundsButton.addEventListener('click', () => {
+      const buyDate = document.getElementById('buyDate').value;
+      
+      if (!buyDate) {
+        alert('Please select a buy date first');
+        return;
+      }
+      
+      document.getElementById('lookupDate').value = buyDate;
+      fundLookupModal.style.display = 'flex';
+    });
+    
+    lookupSellFundsButton.addEventListener('click', () => {
+      const sellDate = document.getElementById('sellDate').value;
+      
+      if (!sellDate) {
+        alert('Please select a sell date first');
+        return;
+      }
+      
+      document.getElementById('lookupDate').value = sellDate;
+      fundLookupModal.style.display = 'flex';
+    });
+    
+    // Close Fund Lookup Modal
+    closeFundLookupModal.addEventListener('click', () => {
+      fundLookupModal.style.display = 'none';
+    });
+    
+    cancelFundLookup.addEventListener('click', () => {
+      fundLookupModal.style.display = 'none';
+    });
+    
+    // Apply Fund Selection
+    applyFundLookup.addEventListener('click', () => {
+      // This would typically handle the selected funds
+      // For demo purposes, just close the modal
+      fundLookupModal.style.display = 'none';
+    });
+    
+    // Help Modal
+    helpButton.addEventListener('click', () => {
+      helpModal.style.display = 'flex';
+    });
+    
+    closeHelpModal.addEventListener('click', () => {
+      helpModal.style.display = 'none';
+    });
+    
+    confirmHelpModal.addEventListener('click', () => {
+      helpModal.style.display = 'none';
+    });
+    
+    // Format date for display
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    }
+    
+    // Format currency
+    function formatCurrency(amount) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD'
+      }).format(amount);
+    }
+    
+    // Format percentage
+    function formatPercentage(percentage) {
+      return (percentage >= 0 ? '+' : '') + percentage.toFixed(2) + '%';
+    }
+    
+    // Calculate Button
+    calculatorForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const buyDate = document.getElementById('buyDate').value;
+      const sellDate = document.getElementById('sellDate').value;
+      
+      if (!buyDate || !sellDate) {
+        alert('Please select both buy and sell dates');
+        return;
+      }
+      
+      if (new Date(buyDate) >= new Date(sellDate)) {
+        alert('Buy date must be earlier than sell date');
+        return;
+      }
+      
+      // Get buy funds data
+      const buyFunds = [];
+      const buyFundRows = buyFundsList.querySelectorAll('.fund-row');
+      buyFundRows.forEach(row => {
+        const select = row.querySelector('.fund-select');
+        const units = row.querySelector('.fund-units');
+        const price = row.querySelector('.fund-price');
+        
+        if (select.value && units.value && price.value) {
+          buyFunds.push({
+            name: select.options[select.selectedIndex].text,
+            units: parseFloat(units.value),
+            price: parseFloat(price.value),
+            total: parseFloat(units.value) * parseFloat(price.value)
+          });
+        }
+      });
+      
+      // Get sell funds data
+      const sellFunds = [];
+      const sellFundRows = sellFundsList.querySelectorAll('.fund-row');
+      sellFundRows.forEach(row => {
+        const select = row.querySelector('.fund-select');
+        const units = row.querySelector('.fund-units');
+        const price = row.querySelector('.fund-price');
+        
+        if (select.value && units.value && price.value) {
+          sellFunds.push({
+            name: select.options[select.selectedIndex].text,
+            units: parseFloat(units.value),
+            price: parseFloat(price.value),
+            total: parseFloat(units.value) * parseFloat(price.value)
+          });
+        }
+      });
+      
+      if (buyFunds.length === 0) {
+        alert('Please enter at least one buy fund with valid data');
+        return;
+      }
+      
+      if (sellFunds.length === 0) {
+        alert('Please enter at least one sell fund with valid data');
+        return;
+      }
+      
+      // Calculate totals
+      const totalBuy = buyFunds.reduce((sum, fund) => sum + fund.total, 0);
+      const totalSell = sellFunds.reduce((sum, fund) => sum + fund.total, 0);
+      const profitLoss = totalSell - totalBuy;
+      const percentageChange = ((totalSell / totalBuy) - 1) * 100;
+      
+      // Update results display
+      buyDateDisplay.textContent = formatDate(buyDate);
+      sellDateDisplay.textContent = formatDate(sellDate);
+      
+      totalResultValue.textContent = formatCurrency(profitLoss);
+      totalResultValue.className = 'total-result-value ' + (profitLoss >= 0 ? 'profit' : 'loss');
+      
+      percentageChangeValue.textContent = formatPercentage(percentageChange);
+      percentageChangeValue.className = percentageChange >= 0 ? 'profit' : 'loss';
+      
+      totalBuyValue.textContent = formatCurrency(totalBuy);
+      totalSellValue.textContent = formatCurrency(totalSell);
+      
+      // Create buy funds list
+      buyFundsResultList.innerHTML = '';
+      buyFunds.forEach(fund => {
+        const fundItem = document.createElement('div');
+        fundItem.className = 'fund-item';
+        
+        const colorClass = getRandomColorClass();
+        fundItem.innerHTML = `
+          <div class="fund-name">
+            <i class="fas fa-circle fund-circle ${colorClass}"></i>
+            <span>${fund.name}</span>
+          </div>
+          <div class="fund-details">
+            <div class="fund-calculation">${fund.units} × ${formatCurrency(fund.price)}</div>
+            <div class="fund-total">${formatCurrency(fund.total)}</div>
+          </div>
+        `;
+        
+        buyFundsResultList.appendChild(fundItem);
+      });
+      
+      // Create sell funds list
+      sellFundsResultList.innerHTML = '';
+      sellFunds.forEach(fund => {
+        const fundItem = document.createElement('div');
+        fundItem.className = 'fund-item';
+        
+        const colorClass = getRandomColorClass();
+        fundItem.innerHTML = `
+          <div class="fund-name">
+            <i class="fas fa-circle fund-circle ${colorClass}"></i>
+            <span>${fund.name}</span>
+          </div>
+          <div class="fund-details">
+            <div class="fund-calculation">${fund.units} × ${formatCurrency(fund.price)}</div>
+            <div class="fund-total">${formatCurrency(fund.total)}</div>
+          </div>
+        `;
+        
+        sellFundsResultList.appendChild(fundItem);
+      });
+      
+      // Show results
+      resultEmpty.style.display = 'none';
+      resultData.style.display = 'block';
+    });
+    
+    // Get random color class
+    function getRandomColorClass() {
+      const colors = ['text-blue-500', 'text-green-500', 'text-yellow-500', 'text-red-500', 'text-purple-500', 'text-pink-500', 'text-[#00cfff]'];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+    
+    // Export to PDF
+    exportPdfButton.addEventListener('click', () => {
+      if (resultData.style.display === 'none') {
+        alert('Please calculate P/L before exporting');
+        return;
+      }
+      
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          alert('PDF library failed to load. Please check your internet connection or try again later.');
+          return;
+        }
+        
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        // Add header
+        doc.setFillColor(14, 26, 43); // primary-dark color
+        doc.rect(0, 0, 210, 40, 'F');
+        
+        doc.setTextColor(0, 207, 255); // accent color
+        doc.setFontSize(22);
+        doc.text('Backtrix - Fund P/L Report', 105, 20, { align: 'center' });
+        
+        // Add attribution
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(10);
+        doc.text('by Martin Sekgala', 105, 30, { align: 'center' });
+        
+        // Add date info
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(12);
+        doc.text(`Period: ${buyDateDisplay.textContent} to ${sellDateDisplay.textContent}`, 105, 40, { align: 'center' });
+        
+        // Add summary section
+        doc.setFillColor(24, 42, 64);
+        doc.rect(15, 50, 180, 50, 'F');
+        
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(14);
+        doc.text('Summary', 20, 60);
+        
+        // Set color based on profit/loss
+        const isProfitable = totalResultValue.className.includes('profit');
+        if (isProfitable) {
+          doc.setTextColor(52, 199, 89); // green
+        } else {
+          doc.setTextColor(255, 59, 48); // red
+        }
+        
+        doc.setFontSize(18);
+        doc.text(`Total ${isProfitable ? 'Profit' : 'Loss'}: ${totalResultValue.textContent}`, 20, 75);
+        
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(12);
+        doc.text(`Percentage Change: ${percentageChangeValue.textContent}`, 20, 85);
+        
+        // Add buy funds section
+        doc.setFillColor(24, 42, 64);
+        doc.rect(15, 110, 180, 70, 'F');
+        
+        doc.setTextColor(0, 207, 255);
+        doc.setFontSize(14);
+        doc.text('Buy Funds', 20, 120);
+        
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(12);
+        doc.text(`Total Buy Value: ${totalBuyValue.textContent}`, 20, 130);
+        
+        // List buy funds
+        let y = 140;
+        buyFundsResultList.querySelectorAll('.fund-item').forEach(item => {
+          const name = item.querySelector('.fund-name span').textContent;
+          const details = item.querySelector('.fund-calculation').textContent;
+          const total = item.querySelector('.fund-total').textContent;
+          
+          doc.text(`${name}: ${details} = ${total}`, 25, y);
+          y += 10;
+        });
+        
+        // Add sell funds section
+        doc.setFillColor(24, 42, 64);
+        doc.rect(15, 190, 180, 70, 'F');
+        
+        doc.setTextColor(0, 207, 255);
+        doc.setFontSize(14);
+        doc.text('Sell Funds', 20, 200);
+        
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(12);
+        doc.text(`Total Sell Value: ${totalSellValue.textContent}`, 20, 210);
+        
+        // List sell funds
+        y = 220;
+        sellFundsResultList.querySelectorAll('.fund-item').forEach(item => {
+          const name = item.querySelector('.fund-name span').textContent;
+          const details = item.querySelector('.fund-calculation').textContent;
+          const total = item.querySelector('.fund-total').textContent;
+          
+          doc.text(`${name}: ${details} = ${total}`, 25, y);
+          y += 10;
+        });
+        
+        // Add footer
+        doc.setFillColor(14, 26, 43);
+        doc.rect(0, 270, 210, 27, 'F');
+        
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(10);
+        doc.text('Generated by Backtrix Fund Calculator', 105, 280, { align: 'center' });
+        doc.text(`Generated on: ${new Date().toLocaleString()}`, 105, 285, { align: 'center' });
+        
+        // Save the PDF
+        doc.save('Backtrix_PnL_Report.pdf');
+        
+      } catch (error) {
+        console.error('PDF export failed:', error);
+        alert('An error occurred while exporting to PDF.');
+      }
+    });
+    
+    // Save Results Button
+    saveResultsButton.addEventListener('click', () => {
+      alert('Results have been saved automatically');
+    });
+  </script>
+</body>
+</html>
