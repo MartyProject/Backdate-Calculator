@@ -1,0 +1,6 @@
+# Requirements for Investment Transaction Correction Calculator
+# Tested with Python 3.12+. Keep versions fairly open to avoid resolver conflicts.
+# If your environment requires strict pinning, install once and run `pip freeze > requirements-lock.txt`.
+
+streamlit>=1.31,<2
+pandas>=2.1,<3
